@@ -566,6 +566,8 @@ interface SettingsPanelProps {
         onAnnotationBlurIntensityChange?: (id: string, intensity: number) => void;
         onAnnotationBlurColorChange?: (id: string, color: string) => void;
         onAnnotationStickerShapeChange?: (id: string, shape: import("./types").StickerShape) => void;
+        onAnnotationSpotlightShapeChange?: (id: string, shape: import("./types").SpotlightShape) => void;
+        onAnnotationSpotlightOpacityChange?: (id: string, opacity: number) => void;
         onAnnotationDelete?: (id: string) => void;
         autoCaptions?: CaptionCue[];
         autoCaptionSettings?: AutoCaptionSettings;
@@ -952,6 +954,8 @@ export function SettingsPanel({
         onAnnotationBlurIntensityChange,
         onAnnotationBlurColorChange,
         onAnnotationStickerShapeChange,
+        onAnnotationSpotlightShapeChange,
+        onAnnotationSpotlightOpacityChange,
         onAnnotationDelete,
         autoCaptions = [],
         autoCaptionSettings = DEFAULT_AUTO_CAPTION_SETTINGS,
@@ -2030,6 +2034,16 @@ export function SettingsPanel({
                                 onStickerShapeChange={
                                         onAnnotationStickerShapeChange
                                                 ? (shape) => onAnnotationStickerShapeChange(selectedAnnotation.id, shape)
+                                                : undefined
+                                }
+                                onSpotlightShapeChange={
+                                        onAnnotationSpotlightShapeChange
+                                                ? (shape) => onAnnotationSpotlightShapeChange(selectedAnnotation.id, shape)
+                                                : undefined
+                                }
+                                onSpotlightOpacityChange={
+                                        onAnnotationSpotlightOpacityChange
+                                                ? (opacity) => onAnnotationSpotlightOpacityChange(selectedAnnotation.id, opacity)
                                                 : undefined
                                 }
                                 onDelete={() => onAnnotationDelete(selectedAnnotation.id)}

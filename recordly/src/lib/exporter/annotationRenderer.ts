@@ -326,6 +326,47 @@ async function renderImage(
         ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
 }
 
+function renderSpotlight(
+        ctx: CanvasRenderingContext2D,
+        annotation: AnnotationRegion,
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        scaleFactor: number,
+        canvasWidth: number,
+        canvasHeight: number,
+) {
+        const shape = annotation.spotlightShape ?? "circle";
+        const dimOpacity = annotation.spotlightDimOpacity ?? 0.6;
+
+        ctx.save();
+        ctx.fillStyle = `rgba(0,0,0,${dimOpacity})`;
+        ctx.beginPath();
+        ctx.rect(0, 0, canvasWidth, canvasHeight);
+        if (shape === "circle") {
+                const cx = x + width / 2;
+                const cy = y + height / 2;
+                // Counterclockwise ellipse punches a hole via even-odd rule
+                ctx.ellipse(cx, cy, width / 2, height / 2, 0, 0, Math.PI * 2, true);
+        } else {
+                const br = annotation.style.borderRadius * scaleFactor;
+                // Reverse winding: draw roundRect right-to-left to invert hole
+                ctx.moveTo(x + width - br, y);
+                ctx.lineTo(x + br, y);
+                ctx.quadraticCurveTo(x, y, x, y + br);
+                ctx.lineTo(x, y + height - br);
+                ctx.quadraticCurveTo(x, y + height, x + br, y + height);
+                ctx.lineTo(x + width - br, y + height);
+                ctx.quadraticCurveTo(x + width, y + height, x + width, y + height - br);
+                ctx.lineTo(x + width, y + br);
+                ctx.quadraticCurveTo(x + width, y, x + width - br, y);
+                ctx.closePath();
+        }
+        ctx.fill("evenodd");
+        ctx.restore();
+}
+
 function renderSticker(
         ctx: CanvasRenderingContext2D,
         annotation: AnnotationRegion,
@@ -432,6 +473,10 @@ export async function renderAnnotations(
                                 }
                                 break;
 
+                        case "spotlight":
+                                renderSpotlight(ctx, annotation, x, y, width, height, scaleFactor, canvasWidth, canvasHeight);
+                                break;
+
                         case "sticker":
                                 renderSticker(ctx, annotation, x, y, width, height, scaleFactor);
                                 break;
@@ -528,6 +573,10 @@ export async function renderAnnotationToCanvas(
                                 scaleFactor,
                         );
                         break;
+                case "spotlight":
+                        // Spotlight needs full canvas context — cannot be a standalone sprite.
+                        return null;
+
                 case "sticker":
                         renderSticker(ctx, annotation, 0, 0, canvasWidth, canvasHeight, scaleFactor);
                         break;

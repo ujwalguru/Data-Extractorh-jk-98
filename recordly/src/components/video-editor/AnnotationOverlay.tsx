@@ -134,6 +134,26 @@ export function AnnotationOverlay({
                                 );
                         }
 
+                        case "spotlight": {
+                                const spotShape = annotation.spotlightShape ?? "circle";
+                                const dimOpacity = annotation.spotlightDimOpacity ?? 0.6;
+                                const spotRadius =
+                                        spotShape === "circle" ? "50%" : `${annotation.style.borderRadius}px`;
+                                return (
+                                        <div
+                                                className="w-full h-full"
+                                                style={{
+                                                        borderRadius: spotRadius,
+                                                        boxShadow: `0 0 0 9999px rgba(0,0,0,${dimOpacity})`,
+                                                        outline: isSelected
+                                                                ? "2px dashed rgba(255,255,255,0.6)"
+                                                                : "none",
+                                                        outlineOffset: "3px",
+                                                }}
+                                        />
+                                );
+                        }
+
                         case "sticker": {
                                 const shape = annotation.stickerShape ?? "rounded";
                                 let borderRadius: string;
@@ -275,6 +295,7 @@ export function AnnotationOverlay({
                                         annotation.type === "image" && "bg-transparent",
                                         annotation.type === "figure" && "bg-transparent",
                                         annotation.type === "sticker" && "bg-transparent",
+                                        annotation.type === "spotlight" && "bg-transparent overflow-visible",
                                         isSelected && "shadow-lg",
                                 )}
                         >

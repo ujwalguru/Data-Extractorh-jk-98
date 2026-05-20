@@ -195,7 +195,9 @@ import {
         DEFAULT_FIGURE_DATA,
         DEFAULT_STICKER_STYLE,
         DEFAULT_STICKER_SIZE,
+        DEFAULT_SPOTLIGHT_SIZE,
         type StickerShape,
+        type SpotlightShape,
         DEFAULT_WEBCAM_OVERLAY,
         DEFAULT_WEBCAM_TIME_OFFSET_MS,
         DEFAULT_ZOOM_IN_DURATION_MS,
@@ -4113,6 +4115,15 @@ export default function VideoEditor() {
                                         if (!updatedRegion.stickerShape) {
                                                 updatedRegion.stickerShape = "rounded";
                                         }
+                                } else if (type === "spotlight") {
+                                        updatedRegion.content = "";
+                                        updatedRegion.size = { ...DEFAULT_SPOTLIGHT_SIZE };
+                                        if (!updatedRegion.spotlightShape) {
+                                                updatedRegion.spotlightShape = "circle";
+                                        }
+                                        if (updatedRegion.spotlightDimOpacity === undefined) {
+                                                updatedRegion.spotlightDimOpacity = 0.6;
+                                        }
                                 }
 
                                 return updatedRegion;
@@ -4147,6 +4158,18 @@ export default function VideoEditor() {
         const handleAnnotationStickerShapeChange = useCallback((id: string, stickerShape: StickerShape) => {
                 setAnnotationRegions((prev) =>
                         prev.map((region) => (region.id === id ? { ...region, stickerShape } : region)),
+                );
+        }, []);
+
+        const handleAnnotationSpotlightShapeChange = useCallback((id: string, spotlightShape: SpotlightShape) => {
+                setAnnotationRegions((prev) =>
+                        prev.map((region) => (region.id === id ? { ...region, spotlightShape } : region)),
+                );
+        }, []);
+
+        const handleAnnotationSpotlightOpacityChange = useCallback((id: string, spotlightDimOpacity: number) => {
+                setAnnotationRegions((prev) =>
+                        prev.map((region) => (region.id === id ? { ...region, spotlightDimOpacity } : region)),
                 );
         }, []);
 
@@ -6163,6 +6186,8 @@ export default function VideoEditor() {
                                                                 }
                                                                 onAnnotationBlurColorChange={handleAnnotationBlurColorChange}
                                                                 onAnnotationStickerShapeChange={handleAnnotationStickerShapeChange}
+                                                                onAnnotationSpotlightShapeChange={handleAnnotationSpotlightShapeChange}
+                                                                onAnnotationSpotlightOpacityChange={handleAnnotationSpotlightOpacityChange}
                                                                 onAnnotationDelete={handleAnnotationDelete}
                                                         />
                                                 )}

@@ -2,6 +2,7 @@ import {
         AlignCenterHorizontal as AlignCenter,
         AlignLeft,
         AlignRight,
+        Aperture,
         TextB as Bold,
         CaretDown as ChevronDown,
         ImageSquare as ImageIcon,
@@ -36,7 +37,7 @@ import { cn } from "@/lib/utils";
 import { useScopedT } from "../../contexts/I18nContext";
 import { AddCustomFontDialog } from "./AddCustomFontDialog";
 import { getArrowComponent } from "./ArrowSvgs";
-import type { AnnotationRegion, AnnotationType, ArrowDirection, FigureData, StickerShape } from "./types";
+import type { AnnotationRegion, AnnotationType, ArrowDirection, FigureData, StickerShape, SpotlightShape } from "./types";
 
 interface AnnotationSettingsPanelProps {
         annotation: AnnotationRegion;
@@ -47,6 +48,8 @@ interface AnnotationSettingsPanelProps {
         onBlurIntensityChange?: (intensity: number) => void;
         onBlurColorChange?: (color: string) => void;
         onStickerShapeChange?: (shape: StickerShape) => void;
+        onSpotlightShapeChange?: (shape: SpotlightShape) => void;
+        onSpotlightOpacityChange?: (opacity: number) => void;
         onDelete: () => void;
 }
 
@@ -72,6 +75,8 @@ export function AnnotationSettingsPanel({
         onBlurIntensityChange,
         onBlurColorChange,
         onStickerShapeChange,
+        onSpotlightShapeChange,
+        onSpotlightOpacityChange,
         onDelete,
 }: AnnotationSettingsPanelProps) {
         const t = useScopedT("editor");
@@ -162,7 +167,7 @@ export function AnnotationSettingsPanel({
                                         onValueChange={(value) => onTypeChange(value as AnnotationType)}
                                         className="mb-6"
                                 >
-                                        <TabsList className="mb-4 bg-foreground/5 border border-foreground/5 p-1 w-full grid grid-cols-5 h-auto rounded-xl">
+                                        <TabsList className="mb-4 bg-foreground/5 border border-foreground/5 p-1 w-full grid grid-cols-6 h-auto rounded-xl">
                                                 <TabsTrigger
                                                         value="text"
                                                         className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
@@ -209,6 +214,13 @@ export function AnnotationSettingsPanel({
                                                 >
                                                         <Tag className="w-4 h-4" />
                                                         Sticker
+                                                </TabsTrigger>
+                                                <TabsTrigger
+                                                        value="spotlight"
+                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
+                                                >
+                                                        <Aperture className="w-4 h-4" />
+                                                        Spot
                                                 </TabsTrigger>
                                         </TabsList>
 
@@ -1026,6 +1038,65 @@ export function AnnotationSettingsPanel({
                                                         </ToggleGroup>
                                                         <span className="text-[10px] text-muted-foreground">Drag &amp; resize on the preview to position</span>
                                                 </div>
+                                        </TabsContent>
+
+                                        {/* Spotlight Content */}
+                                        <TabsContent value="spotlight" className="mt-0 space-y-5">
+                                                {/* Shape */}
+                                                <div>
+                                                        <label className="text-xs font-medium text-foreground mb-2 block">Shape</label>
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                                {(["circle", "rectangle"] as const).map((shape) => (
+                                                                        <button
+                                                                                key={shape}
+                                                                                type="button"
+                                                                                onClick={() => onSpotlightShapeChange?.(shape)}
+                                                                                className={cn(
+                                                                                        "h-16 rounded-lg border flex flex-col items-center justify-center gap-2 text-xs font-medium transition-all",
+                                                                                        (annotation.spotlightShape ?? "circle") === shape
+                                                                                                ? "bg-[#2563EB]/20 border-[#2563EB] text-[#2563EB]"
+                                                                                                : "bg-foreground/5 border-foreground/10 text-muted-foreground hover:bg-foreground/10",
+                                                                                )}
+                                                                        >
+                                                                                <div
+                                                                                        className="w-8 h-8 bg-white/80"
+                                                                                        style={{
+                                                                                                borderRadius: shape === "circle" ? "50%" : "4px",
+                                                                                                boxShadow: "0 0 0 6px rgba(0,0,0,0.55)",
+                                                                                        }}
+                                                                                />
+                                                                                <span>{shape.charAt(0).toUpperCase() + shape.slice(1)}</span>
+                                                                        </button>
+                                                                ))}
+                                                        </div>
+                                                </div>
+
+                                                {/* Dim opacity */}
+                                                <div>
+                                                        <div className="flex items-center justify-between mb-2">
+                                                                <label className="text-xs font-medium text-foreground">Dim strength</label>
+                                                                <span className="text-xs text-muted-foreground tabular-nums">
+                                                                        {Math.round((annotation.spotlightDimOpacity ?? 0.6) * 100)}%
+                                                                </span>
+                                                        </div>
+                                                        <input
+                                                                type="range"
+                                                                min={0}
+                                                                max={100}
+                                                                step={5}
+                                                                value={Math.round((annotation.spotlightDimOpacity ?? 0.6) * 100)}
+                                                                onChange={(e) => onSpotlightOpacityChange?.(Number(e.target.value) / 100)}
+                                                                className="w-full accent-[#2563EB]"
+                                                        />
+                                                        <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                                                                <span>Light</span>
+                                                                <span>Dark</span>
+                                                        </div>
+                                                </div>
+
+                                                <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
+                                                        Drag and resize the spotlight on the preview to frame the area you want to highlight.
+                                                </p>
                                         </TabsContent>
                                 </Tabs>
 
