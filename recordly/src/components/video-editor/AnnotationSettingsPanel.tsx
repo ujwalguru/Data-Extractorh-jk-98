@@ -786,6 +786,37 @@ export function AnnotationSettingsPanel({
 
                                         {/* Sticker Content */}
                                         <TabsContent value="sticker" className="mt-0 space-y-4">
+                                                {/* Template presets */}
+                                                <div>
+                                                        <label className="text-xs font-medium text-foreground mb-2 block">Templates</label>
+                                                        <div className="grid grid-cols-2 gap-1.5">
+                                                                {([
+                                                                        { label: "🔥 Hot",     bg: "#dc2626", color: "#ffffff", shape: "pill"    },
+                                                                        { label: "✅ Done",    bg: "#16a34a", color: "#ffffff", shape: "pill"    },
+                                                                        { label: "🚀 Launch",  bg: "#2563EB", color: "#ffffff", shape: "rounded" },
+                                                                        { label: "⚠️ WIP",     bg: "#d97706", color: "#ffffff", shape: "rounded" },
+                                                                        { label: "🆕 New",     bg: "#7c3aed", color: "#ffffff", shape: "pill"    },
+                                                                        { label: "💡 Tip",     bg: "#0891b2", color: "#ffffff", shape: "tag"     },
+                                                                        { label: "🏆 Winner",  bg: "#b45309", color: "#ffffff", shape: "pill"    },
+                                                                        { label: "📌 Note",    bg: "#111827", color: "#f9fafb", shape: "tag"     },
+                                                                ] as const).map((tpl) => (
+                                                                        <button
+                                                                                key={tpl.label}
+                                                                                type="button"
+                                                                                onClick={() => {
+                                                                                        onContentChange(tpl.label);
+                                                                                        onStyleChange({ backgroundColor: tpl.bg, color: tpl.color });
+                                                                                        onStickerShapeChange?.(tpl.shape);
+                                                                                }}
+                                                                                className="h-8 px-3 rounded-lg border border-transparent text-[11px] font-semibold text-white transition-all hover:scale-[1.03] hover:brightness-110 active:scale-95 text-left truncate"
+                                                                                style={{ backgroundColor: tpl.bg }}
+                                                                        >
+                                                                                {tpl.label}
+                                                                        </button>
+                                                                ))}
+                                                        </div>
+                                                </div>
+
                                                 <div>
                                                         <label className="text-xs font-medium text-foreground mb-2 block">
                                                                 Label text
