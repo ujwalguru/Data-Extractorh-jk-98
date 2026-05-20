@@ -3,8 +3,13 @@ import {
         AlignLeft,
         AlignRight,
         Aperture,
+        ArrowLeft,
+        ArrowRight,
+        ArrowUp,
+        ArrowDown,
         TextB as Bold,
         CaretDown as ChevronDown,
+        ChatDots,
         ImageSquare as ImageIcon,
         Info,
         TextItalic as Italic,
@@ -37,7 +42,7 @@ import { cn } from "@/lib/utils";
 import { useScopedT } from "../../contexts/I18nContext";
 import { AddCustomFontDialog } from "./AddCustomFontDialog";
 import { getArrowComponent } from "./ArrowSvgs";
-import type { AnnotationRegion, AnnotationType, ArrowDirection, FigureData, StickerShape, SpotlightShape } from "./types";
+import type { AnnotationRegion, AnnotationType, ArrowDirection, CalloutPointerSide, FigureData, StickerShape, SpotlightShape } from "./types";
 
 interface AnnotationSettingsPanelProps {
         annotation: AnnotationRegion;
@@ -50,6 +55,7 @@ interface AnnotationSettingsPanelProps {
         onStickerShapeChange?: (shape: StickerShape) => void;
         onSpotlightShapeChange?: (shape: SpotlightShape) => void;
         onSpotlightOpacityChange?: (opacity: number) => void;
+        onCalloutPointerSideChange?: (side: CalloutPointerSide) => void;
         onDelete: () => void;
 }
 
@@ -77,6 +83,7 @@ export function AnnotationSettingsPanel({
         onStickerShapeChange,
         onSpotlightShapeChange,
         onSpotlightOpacityChange,
+        onCalloutPointerSideChange,
         onDelete,
 }: AnnotationSettingsPanelProps) {
         const t = useScopedT("editor");
@@ -167,61 +174,25 @@ export function AnnotationSettingsPanel({
                                         onValueChange={(value) => onTypeChange(value as AnnotationType)}
                                         className="mb-6"
                                 >
-                                        <TabsList className="mb-4 bg-foreground/5 border border-foreground/5 p-1 w-full grid grid-cols-6 h-auto rounded-xl">
-                                                <TabsTrigger
-                                                        value="text"
-                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
-                                                >
-                                                        <Type className="w-4 h-4" />
-                                                        {t("annotations.text")}
-                                                </TabsTrigger>
-                                                <TabsTrigger
-                                                        value="image"
-                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
-                                                >
-                                                        <ImageIcon className="w-4 h-4" />
-                                                        {t("annotations.image")}
-                                                </TabsTrigger>
-                                                <TabsTrigger
-                                                        value="figure"
-                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
-                                                >
-                                                        <svg
-                                                                className="w-4 h-4"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="2"
+                                        <TabsList className="mb-4 bg-foreground/5 border border-foreground/5 p-1 w-full grid grid-cols-7 h-auto rounded-xl">
+                                                {[
+                                                        { value: "text",     icon: <Type className="w-4 h-4" />,        title: "Text" },
+                                                        { value: "image",    icon: <ImageIcon className="w-4 h-4" />,   title: "Image" },
+                                                        { value: "figure",   icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12h16m0 0l-6-6m6 6l-6 6" strokeLinecap="round" strokeLinejoin="round"/></svg>, title: "Arrow" },
+                                                        { value: "blur",     icon: <SquareDashed className="w-4 h-4" />, title: "Blur" },
+                                                        { value: "sticker",  icon: <Tag className="w-4 h-4" />,         title: "Sticker" },
+                                                        { value: "spotlight", icon: <Aperture className="w-4 h-4" />,   title: "Spotlight" },
+                                                        { value: "callout",  icon: <ChatDots className="w-4 h-4" />,    title: "Callout" },
+                                                ].map(({ value, icon, title }) => (
+                                                        <TabsTrigger
+                                                                key={value}
+                                                                value={value}
+                                                                title={title}
+                                                                className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2.5 rounded-lg transition-all flex items-center justify-center"
                                                         >
-                                                                <path
-                                                                        d="M4 12h16m0 0l-6-6m6 6l-6 6"
-                                                                        strokeLinecap="round"
-                                                                        strokeLinejoin="round"
-                                                                />
-                                                        </svg>
-                                                        {t("annotations.arrow")}
-                                                </TabsTrigger>
-                                                <TabsTrigger
-                                                        value="blur"
-                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
-                                                >
-                                                        <SquareDashed className="w-4 h-4" />
-                                                        {t("annotations.blur")}
-                                                </TabsTrigger>
-                                                <TabsTrigger
-                                                        value="sticker"
-                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
-                                                >
-                                                        <Tag className="w-4 h-4" />
-                                                        Sticker
-                                                </TabsTrigger>
-                                                <TabsTrigger
-                                                        value="spotlight"
-                                                        className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-muted-foreground py-2 rounded-lg transition-all gap-2"
-                                                >
-                                                        <Aperture className="w-4 h-4" />
-                                                        Spot
-                                                </TabsTrigger>
+                                                                {icon}
+                                                        </TabsTrigger>
+                                                ))}
                                         </TabsList>
 
                                         {/* Text Content */}
@@ -1097,6 +1068,115 @@ export function AnnotationSettingsPanel({
                                                 <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
                                                         Drag and resize the spotlight on the preview to frame the area you want to highlight.
                                                 </p>
+                                        </TabsContent>
+
+                                        {/* Callout Content */}
+                                        <TabsContent value="callout" className="mt-0 space-y-4">
+                                                <div>
+                                                        <label className="text-xs font-medium text-foreground mb-2 block">Bubble text</label>
+                                                        <textarea
+                                                                value={annotation.content}
+                                                                onChange={(e) => onContentChange(e.target.value)}
+                                                                placeholder="e.g. Click here to continue"
+                                                                rows={2}
+                                                                className="w-full px-3 py-2 bg-foreground/5 border border-foreground/10 rounded-lg text-foreground text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent resize-none"
+                                                        />
+                                                </div>
+
+                                                {/* Pointer side */}
+                                                <div>
+                                                        <label className="text-xs font-medium text-foreground mb-2 block">Pointer side</label>
+                                                        <div className="grid grid-cols-4 gap-2">
+                                                                {([
+                                                                        { side: "top",    Icon: ArrowUp    },
+                                                                        { side: "bottom", Icon: ArrowDown  },
+                                                                        { side: "left",   Icon: ArrowLeft  },
+                                                                        { side: "right",  Icon: ArrowRight },
+                                                                ] as const).map(({ side, Icon }) => (
+                                                                        <button
+                                                                                key={side}
+                                                                                type="button"
+                                                                                title={side}
+                                                                                onClick={() => onCalloutPointerSideChange?.(side)}
+                                                                                className={cn(
+                                                                                        "h-10 rounded-lg border flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-all",
+                                                                                        (annotation.calloutPointerSide ?? "bottom") === side
+                                                                                                ? "bg-[#2563EB] border-[#2563EB] text-white"
+                                                                                                : "bg-foreground/5 border-foreground/10 text-muted-foreground hover:bg-foreground/10",
+                                                                                )}
+                                                                        >
+                                                                                <Icon className="w-4 h-4" />
+                                                                                <span className="capitalize">{side}</span>
+                                                                        </button>
+                                                                ))}
+                                                        </div>
+                                                </div>
+
+                                                {/* Background color */}
+                                                <div>
+                                                        <label className="text-xs font-medium text-foreground mb-2 block">Color</label>
+                                                        <div className="flex flex-wrap gap-2 mb-2">
+                                                                {[
+                                                                        "#111827", "#2563EB", "#16a34a", "#dc2626",
+                                                                        "#d97706", "#7c3aed", "#db2777", "#0891b2",
+                                                                ].map((c) => (
+                                                                        <button
+                                                                                key={c}
+                                                                                type="button"
+                                                                                onClick={() => onStyleChange({ backgroundColor: c })}
+                                                                                className={cn(
+                                                                                        "w-7 h-7 rounded-full border-2 transition-all",
+                                                                                        annotation.style.backgroundColor === c
+                                                                                                ? "border-white scale-110 shadow-md"
+                                                                                                : "border-transparent hover:scale-105",
+                                                                                )}
+                                                                                style={{ backgroundColor: c }}
+                                                                        />
+                                                                ))}
+                                                                <Popover>
+                                                                        <PopoverTrigger asChild>
+                                                                                <button type="button" className="w-7 h-7 rounded-full border-2 border-transparent hover:scale-105 transition-all overflow-hidden">
+                                                                                        <div className="w-full h-full bg-gradient-to-tr from-red-500 via-green-500 to-blue-500" />
+                                                                                </button>
+                                                                        </PopoverTrigger>
+                                                                        <PopoverContent className="w-[260px] p-3 bg-editor-surface-alt border border-foreground/10 rounded-xl shadow-xl">
+                                                                                <Block color={annotation.style.backgroundColor} colors={colorPalette} onChange={(c) => onStyleChange({ backgroundColor: c.hex })} style={{ borderRadius: "8px" }} />
+                                                                        </PopoverContent>
+                                                                </Popover>
+                                                        </div>
+                                                </div>
+
+                                                {/* Text color + font size */}
+                                                <div className="grid grid-cols-2 gap-3">
+                                                        <div>
+                                                                <label className="text-xs font-medium text-foreground mb-2 block">Text color</label>
+                                                                <Popover>
+                                                                        <PopoverTrigger asChild>
+                                                                                <Button variant="outline" className="w-full h-9 justify-start gap-2 bg-foreground/5 border-foreground/10 hover:bg-foreground/10 px-2">
+                                                                                        <div className="w-4 h-4 rounded-full border border-foreground/20" style={{ backgroundColor: annotation.style.color }} />
+                                                                                        <span className="text-xs text-muted-foreground truncate flex-1 text-left">{annotation.style.color}</span>
+                                                                                        <ChevronDown className="h-3 w-3 opacity-50" />
+                                                                                </Button>
+                                                                        </PopoverTrigger>
+                                                                        <PopoverContent className="w-[260px] p-3 bg-editor-surface-alt border border-foreground/10 rounded-xl shadow-xl">
+                                                                                <Block color={annotation.style.color} colors={colorPalette} onChange={(c) => onStyleChange({ color: c.hex })} style={{ borderRadius: "8px" }} />
+                                                                        </PopoverContent>
+                                                                </Popover>
+                                                        </div>
+                                                        <div>
+                                                                <label className="text-xs font-medium text-foreground mb-2 block">Font size</label>
+                                                                <Select value={annotation.style.fontSize.toString()} onValueChange={(v) => onStyleChange({ fontSize: parseInt(v) })}>
+                                                                        <SelectTrigger className="w-full bg-foreground/5 border-foreground/10 text-foreground h-9 text-xs">
+                                                                                <SelectValue />
+                                                                        </SelectTrigger>
+                                                                        <SelectContent className="bg-editor-surface-alt border-foreground/10 text-foreground max-h-[200px]">
+                                                                                {FONT_SIZES.map((size) => (
+                                                                                        <SelectItem key={size} value={size.toString()}>{size}px</SelectItem>
+                                                                                ))}
+                                                                        </SelectContent>
+                                                                </Select>
+                                                        </div>
+                                                </div>
                                         </TabsContent>
                                 </Tabs>
 

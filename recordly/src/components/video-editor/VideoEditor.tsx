@@ -196,8 +196,11 @@ import {
         DEFAULT_STICKER_STYLE,
         DEFAULT_STICKER_SIZE,
         DEFAULT_SPOTLIGHT_SIZE,
+        DEFAULT_CALLOUT_STYLE,
+        DEFAULT_CALLOUT_SIZE,
         type StickerShape,
         type SpotlightShape,
+        type CalloutPointerSide,
         DEFAULT_WEBCAM_OVERLAY,
         DEFAULT_WEBCAM_TIME_OFFSET_MS,
         DEFAULT_ZOOM_IN_DURATION_MS,
@@ -4124,6 +4127,13 @@ export default function VideoEditor() {
                                         if (updatedRegion.spotlightDimOpacity === undefined) {
                                                 updatedRegion.spotlightDimOpacity = 0.6;
                                         }
+                                } else if (type === "callout") {
+                                        updatedRegion.content = region.textContent || "Click here";
+                                        updatedRegion.style = { ...DEFAULT_CALLOUT_STYLE };
+                                        updatedRegion.size = { ...DEFAULT_CALLOUT_SIZE };
+                                        if (!updatedRegion.calloutPointerSide) {
+                                                updatedRegion.calloutPointerSide = "bottom";
+                                        }
                                 }
 
                                 return updatedRegion;
@@ -4170,6 +4180,12 @@ export default function VideoEditor() {
         const handleAnnotationSpotlightOpacityChange = useCallback((id: string, spotlightDimOpacity: number) => {
                 setAnnotationRegions((prev) =>
                         prev.map((region) => (region.id === id ? { ...region, spotlightDimOpacity } : region)),
+                );
+        }, []);
+
+        const handleAnnotationCalloutPointerSideChange = useCallback((id: string, calloutPointerSide: CalloutPointerSide) => {
+                setAnnotationRegions((prev) =>
+                        prev.map((region) => (region.id === id ? { ...region, calloutPointerSide } : region)),
                 );
         }, []);
 
@@ -6188,6 +6204,7 @@ export default function VideoEditor() {
                                                                 onAnnotationStickerShapeChange={handleAnnotationStickerShapeChange}
                                                                 onAnnotationSpotlightShapeChange={handleAnnotationSpotlightShapeChange}
                                                                 onAnnotationSpotlightOpacityChange={handleAnnotationSpotlightOpacityChange}
+                                                                onAnnotationCalloutPointerSideChange={handleAnnotationCalloutPointerSideChange}
                                                                 onAnnotationDelete={handleAnnotationDelete}
                                                         />
                                                 )}

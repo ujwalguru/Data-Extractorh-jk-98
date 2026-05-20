@@ -568,6 +568,7 @@ interface SettingsPanelProps {
         onAnnotationStickerShapeChange?: (id: string, shape: import("./types").StickerShape) => void;
         onAnnotationSpotlightShapeChange?: (id: string, shape: import("./types").SpotlightShape) => void;
         onAnnotationSpotlightOpacityChange?: (id: string, opacity: number) => void;
+        onAnnotationCalloutPointerSideChange?: (id: string, side: import("./types").CalloutPointerSide) => void;
         onAnnotationDelete?: (id: string) => void;
         autoCaptions?: CaptionCue[];
         autoCaptionSettings?: AutoCaptionSettings;
@@ -956,6 +957,7 @@ export function SettingsPanel({
         onAnnotationStickerShapeChange,
         onAnnotationSpotlightShapeChange,
         onAnnotationSpotlightOpacityChange,
+        onAnnotationCalloutPointerSideChange,
         onAnnotationDelete,
         autoCaptions = [],
         autoCaptionSettings = DEFAULT_AUTO_CAPTION_SETTINGS,
@@ -2044,6 +2046,11 @@ export function SettingsPanel({
                                 onSpotlightOpacityChange={
                                         onAnnotationSpotlightOpacityChange
                                                 ? (opacity) => onAnnotationSpotlightOpacityChange(selectedAnnotation.id, opacity)
+                                                : undefined
+                                }
+                                onCalloutPointerSideChange={
+                                        onAnnotationCalloutPointerSideChange
+                                                ? (side) => onAnnotationCalloutPointerSideChange(selectedAnnotation.id, side)
                                                 : undefined
                                 }
                                 onDelete={() => onAnnotationDelete(selectedAnnotation.id)}

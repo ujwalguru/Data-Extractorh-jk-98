@@ -134,6 +134,78 @@ export function AnnotationOverlay({
                                 );
                         }
 
+                        case "callout": {
+                                const side = annotation.calloutPointerSide ?? "bottom";
+                                const bg = annotation.style.backgroundColor;
+                                const ptW = 14;
+                                const ptH = 12;
+                                const ptr: React.CSSProperties = {
+                                        position: "absolute",
+                                        width: 0,
+                                        height: 0,
+                                };
+                                if (side === "bottom") {
+                                        ptr.bottom = -ptH;
+                                        ptr.left = "50%";
+                                        ptr.marginLeft = -ptW;
+                                        ptr.borderLeft = `${ptW}px solid transparent`;
+                                        ptr.borderRight = `${ptW}px solid transparent`;
+                                        ptr.borderTop = `${ptH}px solid ${bg}`;
+                                } else if (side === "top") {
+                                        ptr.top = -ptH;
+                                        ptr.left = "50%";
+                                        ptr.marginLeft = -ptW;
+                                        ptr.borderLeft = `${ptW}px solid transparent`;
+                                        ptr.borderRight = `${ptW}px solid transparent`;
+                                        ptr.borderBottom = `${ptH}px solid ${bg}`;
+                                } else if (side === "left") {
+                                        ptr.left = -ptH;
+                                        ptr.top = "50%";
+                                        ptr.marginTop = -ptW * 0.65;
+                                        ptr.borderTop = `${Math.round(ptW * 0.65)}px solid transparent`;
+                                        ptr.borderBottom = `${Math.round(ptW * 0.65)}px solid transparent`;
+                                        ptr.borderRight = `${ptH}px solid ${bg}`;
+                                } else {
+                                        ptr.right = -ptH;
+                                        ptr.top = "50%";
+                                        ptr.marginTop = -ptW * 0.65;
+                                        ptr.borderTop = `${Math.round(ptW * 0.65)}px solid transparent`;
+                                        ptr.borderBottom = `${Math.round(ptW * 0.65)}px solid transparent`;
+                                        ptr.borderLeft = `${ptH}px solid ${bg}`;
+                                }
+                                return (
+                                        <div
+                                                className="w-full h-full relative flex items-center justify-center overflow-visible"
+                                                style={{
+                                                        backgroundColor: bg,
+                                                        borderRadius: annotation.style.borderRadius,
+                                                        padding: "6px 12px",
+                                                        boxSizing: "border-box",
+                                                }}
+                                        >
+                                                <span
+                                                        style={{
+                                                                color: annotation.style.color,
+                                                                fontSize: `${annotation.style.fontSize}px`,
+                                                                fontFamily: annotation.style.fontFamily,
+                                                                fontWeight: annotation.style.fontWeight,
+                                                                fontStyle: annotation.style.fontStyle,
+                                                                textDecoration: annotation.style.textDecoration,
+                                                                textAlign: annotation.style.textAlign,
+                                                                wordBreak: "break-word",
+                                                                whiteSpace: "pre-wrap",
+                                                                lineHeight: "1.3",
+                                                                width: "100%",
+                                                                display: "block",
+                                                        }}
+                                                >
+                                                        {annotation.content}
+                                                </span>
+                                                <div style={ptr} />
+                                        </div>
+                                );
+                        }
+
                         case "spotlight": {
                                 const spotShape = annotation.spotlightShape ?? "circle";
                                 const dimOpacity = annotation.spotlightDimOpacity ?? 0.6;
@@ -296,6 +368,7 @@ export function AnnotationOverlay({
                                         annotation.type === "figure" && "bg-transparent",
                                         annotation.type === "sticker" && "bg-transparent",
                                         annotation.type === "spotlight" && "bg-transparent overflow-visible",
+                                        annotation.type === "callout" && "bg-transparent overflow-visible",
                                         isSelected && "shadow-lg",
                                 )}
                         >

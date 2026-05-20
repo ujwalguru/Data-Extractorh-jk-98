@@ -366,9 +366,10 @@ export function trimsToClips(trims: TrimRegion[], totalDurationMs: number): Clip
         return clips;
 }
 
-export type AnnotationType = "text" | "image" | "figure" | "blur" | "sticker" | "spotlight";
+export type AnnotationType = "text" | "image" | "figure" | "blur" | "sticker" | "spotlight" | "callout";
 export type StickerShape = "rounded" | "pill" | "tag";
 export type SpotlightShape = "circle" | "rectangle";
+export type CalloutPointerSide = "top" | "bottom" | "left" | "right";
 export const BLUR_ANNOTATION_STRENGTH = 20;
 export const BASE_PREVIEW_WIDTH = 1920;
 export const BASE_PREVIEW_HEIGHT = 1080;
@@ -438,6 +439,7 @@ export interface AnnotationRegion {
         stickerShape?: StickerShape;
         spotlightShape?: SpotlightShape;
         spotlightDimOpacity?: number;
+        calloutPointerSide?: CalloutPointerSide;
 }
 
 export const DEFAULT_ANNOTATION_POSITION: AnnotationPosition = {
@@ -488,6 +490,23 @@ export const DEFAULT_STICKER_SIZE: AnnotationSize = {
 export const DEFAULT_SPOTLIGHT_SIZE: AnnotationSize = {
         width: 40,
         height: 40,
+};
+
+export const DEFAULT_CALLOUT_STYLE: AnnotationTextStyle = {
+        color: "#ffffff",
+        backgroundColor: "#111827",
+        fontSize: 18,
+        fontFamily: '"SF Pro Display", "SF Pro Text", Helvetica, sans-serif',
+        fontWeight: "normal",
+        fontStyle: "normal",
+        textDecoration: "none",
+        textAlign: "center",
+        borderRadius: 10,
+};
+
+export const DEFAULT_CALLOUT_SIZE: AnnotationSize = {
+        width: 22,
+        height: 10,
 };
 
 export interface CropRegion {

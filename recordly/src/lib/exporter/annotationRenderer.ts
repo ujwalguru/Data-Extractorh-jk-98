@@ -326,6 +326,86 @@ async function renderImage(
         ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
 }
 
+function renderCallout(
+        ctx: CanvasRenderingContext2D,
+        annotation: AnnotationRegion,
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        scaleFactor: number,
+) {
+        const style = annotation.style;
+        const side = annotation.calloutPointerSide ?? "bottom";
+        const bg = style.backgroundColor;
+        const ptW = 14 * scaleFactor;
+        const ptH = 12 * scaleFactor;
+        const br = style.borderRadius * scaleFactor;
+
+        ctx.save();
+        ctx.fillStyle = bg;
+
+        // Draw bubble body
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, br);
+        ctx.fill();
+
+        // Draw triangle pointer
+        ctx.beginPath();
+        if (side === "bottom") {
+                const cx = x + width / 2;
+                ctx.moveTo(cx - ptW, y + height);
+                ctx.lineTo(cx + ptW, y + height);
+                ctx.lineTo(cx, y + height + ptH);
+        } else if (side === "top") {
+                const cx = x + width / 2;
+                ctx.moveTo(cx - ptW, y);
+                ctx.lineTo(cx + ptW, y);
+                ctx.lineTo(cx, y - ptH);
+        } else if (side === "left") {
+                const cy = y + height / 2;
+                ctx.moveTo(x, cy - ptW * 0.65);
+                ctx.lineTo(x, cy + ptW * 0.65);
+                ctx.lineTo(x - ptH, cy);
+        } else {
+                const cy = y + height / 2;
+                ctx.moveTo(x + width, cy - ptW * 0.65);
+                ctx.lineTo(x + width, cy + ptW * 0.65);
+                ctx.lineTo(x + width + ptH, cy);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Clip text to bubble body
+        ctx.beginPath();
+        ctx.rect(x, y, width, height);
+        ctx.clip();
+
+        const fontWeight = style.fontWeight === "bold" ? "bold" : "normal";
+        const fontStyle = style.fontStyle === "italic" ? "italic" : "normal";
+        const scaledFontSize = style.fontSize * scaleFactor;
+        ctx.font = `${fontStyle} ${fontWeight} ${scaledFontSize}px ${style.fontFamily}`;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = style.color;
+
+        const padding = 12 * scaleFactor;
+        const textY = y + height / 2;
+        let textX: number;
+        if (style.textAlign === "center") {
+                textX = x + width / 2;
+                ctx.textAlign = "center";
+        } else if (style.textAlign === "right") {
+                textX = x + width - padding;
+                ctx.textAlign = "right";
+        } else {
+                textX = x + padding;
+                ctx.textAlign = "left";
+        }
+        ctx.fillText(annotation.content, textX, textY);
+
+        ctx.restore();
+}
+
 function renderSpotlight(
         ctx: CanvasRenderingContext2D,
         annotation: AnnotationRegion,
@@ -473,6 +553,10 @@ export async function renderAnnotations(
                                 }
                                 break;
 
+                        case "callout":
+                                renderCallout(ctx, annotation, x, y, width, height, scaleFactor);
+                                break;
+
                         case "spotlight":
                                 renderSpotlight(ctx, annotation, x, y, width, height, scaleFactor, canvasWidth, canvasHeight);
                                 break;
@@ -573,6 +657,10 @@ export async function renderAnnotationToCanvas(
                                 scaleFactor,
                         );
                         break;
+                case "callout":
+                        renderCallout(ctx, annotation, 0, 0, canvasWidth, canvasHeight, scaleFactor);
+                        break;
+
                 case "spotlight":
                         // Spotlight needs full canvas context — cannot be a standalone sprite.
                         return null;
