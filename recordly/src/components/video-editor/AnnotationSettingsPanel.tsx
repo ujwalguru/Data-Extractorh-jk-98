@@ -7,6 +7,7 @@ import {
         ImageSquare as ImageIcon,
         Info,
         TextItalic as Italic,
+        Smiley,
         BoundingBox as SquareDashed,
         Tag,
         Trash as Trash2,
@@ -15,6 +16,7 @@ import {
         UploadSimple as Upload,
 } from "@phosphor-icons/react";
 import Block from "@uiw/react-color-block";
+import EmojiPicker, { Theme as EmojiTheme } from "emoji-picker-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -795,6 +797,68 @@ export function AnnotationSettingsPanel({
                                                                 rows={2}
                                                                 className="w-full px-3 py-2 bg-foreground/5 border border-foreground/10 rounded-lg text-foreground text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent resize-none"
                                                         />
+                                                </div>
+
+                                                {/* Emoji quick-picks + full picker */}
+                                                <div>
+                                                        <div className="flex items-center justify-between mb-2">
+                                                                <label className="text-xs font-medium text-foreground">Quick emoji</label>
+                                                                <Popover>
+                                                                        <PopoverTrigger asChild>
+                                                                                <Button
+                                                                                        variant="ghost"
+                                                                                        size="sm"
+                                                                                        className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground gap-1"
+                                                                                >
+                                                                                        <Smiley className="w-3.5 h-3.5" />
+                                                                                        More
+                                                                                </Button>
+                                                                        </PopoverTrigger>
+                                                                        <PopoverContent
+                                                                                className="w-auto p-0 border-0 shadow-2xl"
+                                                                                side="left"
+                                                                                align="start"
+                                                                                sideOffset={8}
+                                                                        >
+                                                                                <EmojiPicker
+                                                                                        theme={EmojiTheme.DARK}
+                                                                                        lazyLoadEmojis
+                                                                                        height={380}
+                                                                                        width={300}
+                                                                                        onEmojiClick={(emojiData) => {
+                                                                                                onContentChange(
+                                                                                                        annotation.content
+                                                                                                                ? annotation.content + " " + emojiData.emoji
+                                                                                                                : emojiData.emoji,
+                                                                                                );
+                                                                                        }}
+                                                                                />
+                                                                        </PopoverContent>
+                                                                </Popover>
+                                                        </div>
+                                                        <div className="grid grid-cols-8 gap-1">
+                                                                {[
+                                                                        "🔥", "✅", "⭐", "🎯", "🚀", "💡", "❤️", "👍",
+                                                                        "🆕", "🎉", "⚡", "🏆", "💬", "📌", "🔔", "✨",
+                                                                        "💰", "🎁", "🔑", "📢", "⚠️", "✍️", "📈", "🌟",
+                                                                ].map((emoji) => (
+                                                                        <button
+                                                                                key={emoji}
+                                                                                type="button"
+                                                                                title={emoji}
+                                                                                onClick={() =>
+                                                                                        onContentChange(
+                                                                                                annotation.content
+                                                                                                        ? annotation.content + " " + emoji
+                                                                                                        : emoji,
+                                                                                        )
+                                                                                }
+                                                                                className="h-8 w-8 flex items-center justify-center text-base rounded-lg hover:bg-foreground/10 transition-colors"
+                                                                        >
+                                                                                {emoji}
+                                                                        </button>
+                                                                ))}
+                                                        </div>
                                                 </div>
 
                                                 {/* Shape presets */}
