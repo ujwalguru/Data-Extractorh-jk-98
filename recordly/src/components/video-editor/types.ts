@@ -366,7 +366,8 @@ export function trimsToClips(trims: TrimRegion[], totalDurationMs: number): Clip
         return clips;
 }
 
-export type AnnotationType = "text" | "image" | "figure" | "blur";
+export type AnnotationType = "text" | "image" | "figure" | "blur" | "sticker";
+export type StickerShape = "rounded" | "pill" | "tag";
 export const BLUR_ANNOTATION_STRENGTH = 20;
 export const BASE_PREVIEW_WIDTH = 1920;
 export const BASE_PREVIEW_HEIGHT = 1080;
@@ -433,6 +434,7 @@ export interface AnnotationRegion {
         figureData?: FigureData;
         blurIntensity?: number;
         blurColor?: string;
+        stickerShape?: StickerShape;
 }
 
 export const DEFAULT_ANNOTATION_POSITION: AnnotationPosition = {
@@ -461,6 +463,23 @@ export const DEFAULT_FIGURE_DATA: FigureData = {
         arrowDirection: "right",
         color: "#2563EB",
         strokeWidth: 4,
+};
+
+export const DEFAULT_STICKER_STYLE: AnnotationTextStyle = {
+        color: "#ffffff",
+        backgroundColor: "#2563EB",
+        fontSize: 22,
+        fontFamily: '"SF Pro Display", "SF Pro Text", Helvetica, sans-serif',
+        fontWeight: "bold",
+        fontStyle: "normal",
+        textDecoration: "none",
+        textAlign: "center",
+        borderRadius: 10,
+};
+
+export const DEFAULT_STICKER_SIZE: AnnotationSize = {
+        width: 18,
+        height: 8,
 };
 
 export interface CropRegion {

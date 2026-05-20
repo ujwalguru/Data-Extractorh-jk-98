@@ -193,6 +193,9 @@ import {
         DEFAULT_CROP_REGION,
         DEFAULT_CURSOR_STYLE,
         DEFAULT_FIGURE_DATA,
+        DEFAULT_STICKER_STYLE,
+        DEFAULT_STICKER_SIZE,
+        type StickerShape,
         DEFAULT_WEBCAM_OVERLAY,
         DEFAULT_WEBCAM_TIME_OFFSET_MS,
         DEFAULT_ZOOM_IN_DURATION_MS,
@@ -4103,6 +4106,13 @@ export default function VideoEditor() {
                                         if (region.blurIntensity === undefined) {
                                                 updatedRegion.blurIntensity = 20;
                                         }
+                                } else if (type === "sticker") {
+                                        updatedRegion.content = region.textContent || "New";
+                                        updatedRegion.style = { ...DEFAULT_STICKER_STYLE };
+                                        updatedRegion.size = { ...DEFAULT_STICKER_SIZE };
+                                        if (!updatedRegion.stickerShape) {
+                                                updatedRegion.stickerShape = "rounded";
+                                        }
                                 }
 
                                 return updatedRegion;
@@ -4131,6 +4141,12 @@ export default function VideoEditor() {
         const handleAnnotationBlurIntensityChange = useCallback((id: string, blurIntensity: number) => {
                 setAnnotationRegions((prev) =>
                         prev.map((region) => (region.id === id ? { ...region, blurIntensity } : region)),
+                );
+        }, []);
+
+        const handleAnnotationStickerShapeChange = useCallback((id: string, stickerShape: StickerShape) => {
+                setAnnotationRegions((prev) =>
+                        prev.map((region) => (region.id === id ? { ...region, stickerShape } : region)),
                 );
         }, []);
 
@@ -6146,6 +6162,7 @@ export default function VideoEditor() {
                                                                         handleAnnotationBlurIntensityChange
                                                                 }
                                                                 onAnnotationBlurColorChange={handleAnnotationBlurColorChange}
+                                                                onAnnotationStickerShapeChange={handleAnnotationStickerShapeChange}
                                                                 onAnnotationDelete={handleAnnotationDelete}
                                                         />
                                                 )}
