@@ -1,4 +1,4 @@
-const PROJECTS_KEY = "recordly.saved.projects";
+const API_BASE = "/api";
 const MAX_PROJECTS = 50;
 
 export interface SavedProject {
@@ -11,93 +11,87 @@ export interface SavedProject {
   projectData: unknown;
 }
 
-function load(): SavedProject[] {
-  try {
-    const raw = localStorage.getItem(PROJECTS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (p): p is SavedProject =>
-        p &&
-        typeof p.id === "string" &&
-        typeof p.name === "string" &&
-        typeof p.savedAt === "string" &&
-        typeof p.videoFileName === "string",
-    );
-  } catch {
-    return [];
+function toSavedProject(p: {
+  id: string;
+  name: string;
+  videoFileName: string;
+  thumbnailDataUrl?: string | null;
+  projectData: unknown;
+  savedAt: string | Date;
+  updatedAt: string | Date;
+}): SavedProject {
+  return {
+    id: p.id,
+    name: p.name,
+    videoFileName: p.videoFileName,
+    thumbnailDataUrl: p.thumbnailDataUrl ?? undefined,
+    projectData: p.projectData,
+    savedAt: typeof p.savedAt === "string" ? p.savedAt : p.savedAt.toISOString(),
+    updatedAt: typeof p.updatedAt === "string" ? p.updatedAt : p.updatedAt.toISOString(),
+  };
+}
+
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+  if (!res.ok) {
+    throw new Error(`API error ${res.status}: ${await res.text()}`);
   }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
 }
 
-function persist(projects: SavedProject[]): void {
-  try {
-    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-  } catch {
-    // Ignore storage failures
-  }
+export async function getSavedProjects(): Promise<SavedProject[]> {
+  const projects = await apiFetch<SavedProject[]>("/projects");
+  return projects.slice(0, MAX_PROJECTS).map(toSavedProject);
 }
 
-export function getSavedProjects(): SavedProject[] {
-  return load().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-}
-
-export function saveProject(
+export async function saveProject(
   name: string,
   videoFileName: string,
   projectData: unknown,
   thumbnailDataUrl?: string,
   existingId?: string,
-): SavedProject {
-  const projects = load();
-  const now = new Date().toISOString();
-
+): Promise<SavedProject> {
   if (existingId) {
-    const idx = projects.findIndex((p) => p.id === existingId);
-    if (idx >= 0) {
-      projects[idx] = {
-        ...projects[idx],
-        name,
-        updatedAt: now,
-        projectData,
-        thumbnailDataUrl: thumbnailDataUrl ?? projects[idx].thumbnailDataUrl,
-      };
-      persist(projects);
-      return projects[idx];
-    }
+    const updated = await apiFetch<SavedProject>(`/projects/${existingId}`, {
+      method: "PUT",
+      body: JSON.stringify({ name, projectData, thumbnailDataUrl: thumbnailDataUrl ?? null }),
+    });
+    return toSavedProject(updated);
   }
-
-  const newProject: SavedProject = {
-    id: crypto.randomUUID(),
-    name,
-    savedAt: now,
-    updatedAt: now,
-    videoFileName,
-    thumbnailDataUrl,
-    projectData,
-  };
-  const updated = [newProject, ...projects].slice(0, MAX_PROJECTS);
-  persist(updated);
-  return newProject;
+  const created = await apiFetch<SavedProject>("/projects", {
+    method: "POST",
+    body: JSON.stringify({ name, videoFileName, projectData, thumbnailDataUrl: thumbnailDataUrl ?? null }),
+  });
+  return toSavedProject(created);
 }
 
-export function updateProject(id: string, updates: Partial<Pick<SavedProject, "name" | "projectData" | "thumbnailDataUrl">>): void {
-  const projects = load();
-  const idx = projects.findIndex((p) => p.id === id);
-  if (idx < 0) return;
-  projects[idx] = {
-    ...projects[idx],
-    ...updates,
-    updatedAt: new Date().toISOString(),
-  };
-  persist(projects);
+export async function updateProject(
+  id: string,
+  updates: Partial<Pick<SavedProject, "name" | "projectData" | "thumbnailDataUrl">>,
+): Promise<void> {
+  await apiFetch(`/projects/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({
+      name: updates.name,
+      projectData: updates.projectData,
+      thumbnailDataUrl: updates.thumbnailDataUrl ?? null,
+    }),
+  });
 }
 
-export function deleteProject(id: string): void {
-  const projects = load().filter((p) => p.id !== id);
-  persist(projects);
+export async function deleteProject(id: string): Promise<void> {
+  await apiFetch(`/projects/${id}`, { method: "DELETE" });
 }
 
-export function getProject(id: string): SavedProject | null {
-  return load().find((p) => p.id === id) ?? null;
+export async function getProject(id: string): Promise<SavedProject | null> {
+  try {
+    const project = await apiFetch<SavedProject>(`/projects/${id}`);
+    return toSavedProject(project);
+  } catch {
+    return null;
+  }
 }
